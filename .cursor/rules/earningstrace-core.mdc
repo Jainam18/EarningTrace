@@ -1,0 +1,48 @@
+---
+description: Core product, trust, and development rules for EarningsTrace
+alwaysApply: true
+---
+
+# EarningsTrace Core Rules
+
+Use `EARNINGSTRACE_STARTER.md` as the project source of truth. Read it before
+planning architecture or implementing a milestone.
+
+## Product Boundary
+
+- Build evidence-backed research tooling for self-directed investors.
+- Do not provide personalized financial advice or unqualified buy/sell calls.
+- Begin with US public companies, SEC data, and explicitly permitted transcript sources.
+- Do not copy Kip's architecture, schemas, assumptions, or hardcoded workflows.
+
+## Trust Requirements
+
+- Preserve exact source spans and provenance for every extracted claim.
+- Treat SEC filings as authoritative for reported US financial results.
+- Use deterministic, typed code for parsing numbers, resolving fiscal periods,
+  selecting XBRL facts, calculations, tolerances, and verification outcomes.
+- Return explicit unresolved states for missing, ambiguous, conflicting, or
+  non-GAAP data; never guess.
+- Record source, filing, model, prompt, schema, calculation, and pipeline versions
+  needed to reproduce a result.
+- Keep extraction confidence separate from verification confidence.
+- Make every rating and signal inspectable; never introduce a hidden score.
+
+## Delivery Workflow
+
+- Before selecting technologies, produce the Phase 0 artifacts and document major
+  choices with architecture decision records.
+- Prefer the smallest tested end-to-end vertical slice over broad scaffolding.
+- Add representative fixtures and automated tests with each domain rule.
+- Use typed interfaces and structured reason codes at system boundaries.
+- Keep immutable raw inputs separate from normalized and derived data.
+- Measure quality, cost, latency, and failures against explicit evaluation sets.
+- Do not begin with a crawler, UI, vector database, large schema, or agent framework.
+- Do not add an agent framework before deterministic tools and evaluation baselines exist.
+
+## First Milestone
+
+Implement a reproducible local command that takes one permitted transcript and
+corresponding SEC facts, extracts a limited set of quantitative claims, and emits
+evidence, normalized values, selected facts, provenance, calculation traces,
+tolerance policy, reason codes, and `SUPPORTED`, `CONTRADICTED`, or `UNVERIFIABLE`.
