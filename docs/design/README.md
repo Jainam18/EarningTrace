@@ -51,3 +51,6 @@ Each component design document should include:
 
 - Product source of truth: [`EARNINGSTRACE_STARTER.md`](../../EARNINGSTRACE_STARTER.md)
 - Cursor agent rules: [`.cursor/rules/earningstrace-core.mdc`](../../.cursor/rules/earningstrace-core.mdc)
+- V1 metric allowlist ADR: [`docs/architecture/adrs/0001-v1-metric-allowlist.md`](../architecture/adrs/0001-v1-metric-allowlist.md)
+- V1 metric config: [`config/metrics_v1.yaml`](../../config/metrics_v1.yaml)
+- Company facts primer: [`docs/guides/companyfacts-and-dei.md`](../guides/companyfacts-and-dei.md)

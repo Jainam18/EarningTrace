@@ -1,0 +1,11 @@
+# Regenerable SEC / normalized outputs
+data/raw/
+data/normalized/
+
+# OS / editor / Python
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env

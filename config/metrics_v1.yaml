@@ -1,0 +1,181 @@
+# V1 metric allowlist for EarningsTrace normalization + verification.
+# See: docs/architecture/adrs/0001-v1-metric-allowlist.md
+#
+# Rules:
+# - Only these canonical metrics are in the first vertical slice.
+# - Direct metrics are selected from XBRL concepts with deterministic rules.
+# - Derived metrics use explicit formulas only (never LLM math).
+# - If concept/period selection is ambiguous, emit UNVERIFIABLE — do not guess.
+
+version: 1
+status: accepted
+updated: 2026-07-26
+
+fixture_target:
+  company_ticker: AAPL
+  cik: "0000320193"
+  transcript: data/transcripts/AAPL/2017-Nov-02-AAPL.txt
+  companyfacts: data/raw/sec/AAPL/2017/companyfacts.json
+
+metrics:
+  - id: revenue
+    label: Revenue
+    kind: direct
+    investor_why: Top-line scale and growth
+    call_aliases:
+      - revenue
+      - net revenue
+      - net sales
+      - sales
+    xbrl_concepts:
+      # Prefer modern revenue concept when present for the period; else legacy.
+      preferred:
+        - RevenueFromContractWithCustomerExcludingAssessedTax
+      fallback:
+        - SalesRevenueNet
+    unit: USD
+
+  - id: gross_profit
+    label: Gross profit
+    kind: direct
+    investor_why: Profit after cost of products/services
+    call_aliases:
+      - gross profit
+    xbrl_concepts:
+      preferred:
+        - GrossProfit
+      fallback: []
+    unit: USD
+
+  - id: gross_margin
+    label: Gross margin
+    kind: derived
+    investor_why: Core profitability rate
+    call_aliases:
+      - gross margin
+      - gross profit margin
+    formula: gross_profit / revenue
+    unit: pure_ratio  # store as fraction; display may use percent
+
+  - id: operating_income
+    label: Operating income
+    kind: direct
+    investor_why: Profit from core operations
+    call_aliases:
+      - operating income
+      - operating profit
+    xbrl_concepts:
+      preferred:
+        - OperatingIncomeLoss
+      fallback: []
+    unit: USD
+
+  - id: operating_margin
+    label: Operating margin
+    kind: derived
+    investor_why: Operating efficiency
+    call_aliases:
+      - operating margin
+    formula: operating_income / revenue
+    unit: pure_ratio
+
+  - id: net_income
+    label: Net income
+    kind: direct
+    investor_why: Bottom-line profit or loss
+    call_aliases:
+      - net income
+      - net profit
+      - net earnings
+      - net loss          # same metric; value is negative
+      - profit
+    xbrl_concepts:
+      preferred:
+        - NetIncomeLoss
+      fallback: []
+    unit: USD
+    notes:
+      - Negative values mean net loss; do not create a separate metric id.
+
+  - id: diluted_eps
+    label: Diluted EPS
+    kind: direct
+    investor_why: Earnings power per share
+    call_aliases:
+      - diluted eps
+      - diluted earnings per share
+      - eps
+      - earnings per share
+    xbrl_concepts:
+      preferred:
+        - EarningsPerShareDiluted
+      fallback: []
+    unit: USD_per_share
+
+  - id: capex
+    label: Capital expenditure
+    kind: direct
+    investor_why: Cash invested in long-lived assets
+    call_aliases:
+      - capex
+      - capital expenditure
+      - capital expenditures
+      - capital spending
+    xbrl_concepts:
+      preferred:
+        - PaymentsToAcquirePropertyPlantAndEquipment
+      fallback: []
+    unit: USD
+    notes:
+      - Confirm concept availability per issuer; unresolved if missing/ambiguous.
+      - Values are typically cash outflows; preserve sign conventions explicitly.
+
+  - id: revenue_yoy_growth
+    label: Revenue YoY growth
+    kind: derived
+    investor_why: Growth trajectory
+    call_aliases:
+      - year over year revenue growth
+      - yoy revenue growth
+      - revenue growth
+    formula: (revenue_t / revenue_t_minus_1) - 1
+    unit: pure_ratio
+
+  - id: net_income_yoy_growth
+    label: Net income YoY growth
+    kind: derived
+    investor_why: Bottom-line growth trajectory
+    call_aliases:
+      - year over year net income growth
+      - yoy net income growth
+    formula: (net_income_t / net_income_t_minus_1) - 1
+    unit: pure_ratio
+    notes:
+      - If prior period is zero/negative, selection rules must fail closed with a reason code.
+
+  - id: diluted_eps_yoy_growth
+    label: Diluted EPS YoY growth
+    kind: derived
+    investor_why: Per-share growth trajectory
+    call_aliases:
+      - year over year eps growth
+      - yoy diluted eps growth
+    formula: (diluted_eps_t / diluted_eps_t_minus_1) - 1
+    unit: pure_ratio
+
+out_of_scope_v1:
+  - segment_or_product_revenue
+  - geographic_revenue
+  - guidance_ranges
+  - non_gaap_adjusted_earnings
+  - free_cash_flow
+  - operating_cash_flow
+  - share_repurchases_as_primary_metric
+  - units_sold
+  - market_share
+  - qualitative_mda_claims
+
+v1_5_candidates:
+  - operating_cash_flow
+  - free_cash_flow
+  - cash_and_equivalents
